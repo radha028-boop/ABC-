@@ -1,1 +1,217 @@
-<h1>Hello World</h1>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Random Fun Facts</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#ffb86b;
+      --muted:#98a8c8;
+      --glass: rgba(255,255,255,0.03);
+    }
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,#071025 0%, #0b1630 100%);
+      color:#e6eef8;
+      padding:24px;
+    }
+    .card{
+      width:min(720px,96vw);
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      padding:28px;
+      border:1px solid rgba(255,255,255,0.04);
+      backdrop-filter: blur(6px);
+    }
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{
+      width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#ff7bb0);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#081226;
+      box-shadow:0 6px 18px rgba(255,184,107,0.12);font-size:20px;
+    }
+    h1{margin:0;font-size:1.25rem}
+    p.lead{margin:6px 0 0;color:var(--muted);font-size:0.95rem}
+    .fact{
+      margin-top:18px;
+      min-height:120px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:1.125rem;
+      padding:22px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+      border:1px solid var(--glass);
+      transition: transform .35s cubic-bezier(.2,.9,.25,1), opacity .3s;
+    }
+    .controls{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap;}
+    button{
+      background:linear-gradient(180deg,#1b283d,#0f2033);
+      color:#eaf3ff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer;
+      box-shadow:0 6px 14px rgba(2,6,23,0.5);font-weight:600;
+    }
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);font-weight:600}
+    .small{font-size:0.9rem;padding:8px 10px}
+    .muted{color:var(--muted);font-size:0.9rem}
+    .fade-out{opacity:0; transform:translateY(6px) scale(.995);}
+    .settings{margin-left:auto;display:flex;gap:8px;align-items:center}
+    label.switch{display:inline-flex;align-items:center;gap:8px;color:var(--muted);cursor:pointer}
+    input[type="checkbox"]{width:40px;height:22px;appearance:none;background:#111827;border-radius:999px;position:relative;outline:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.02)}
+    input[type="checkbox"]::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#e6eef8;transition:all .18s}
+    input[type="checkbox"]:checked{background:linear-gradient(90deg,#10b981,#06b6d4)}
+    input[type="checkbox"]:checked::after{transform:translateX(18px)}
+    footer{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+    a.tag{color:var(--muted);text-decoration:none;font-size:0.9rem}
+    @media (max-width:480px){
+      .logo{width:48px;height:48px;font-size:18px}
+      .fact{font-size:1rem;padding:16px}
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main" aria-labelledby="title">
+    <header>
+      <div class="logo" aria-hidden="true">FF</div>
+      <div>
+        <h1 id="title">Random Fun Facts</h1>
+        <p class="lead">Click "New fact" or enable auto-rotate to see bite-sized fun facts.</p>
+      </div>
+    </header>
+
+    <div id="fact" class="fact" aria-live="polite">Loading a fun fact...</div>
+
+    <div class="controls" aria-hidden="false">
+      <button id="newFact">New fact</button>
+      <button id="surprise" class="ghost small">Surprise me</button>
+      <div class="settings">
+        <label class="switch">
+          <input id="autoToggle" type="checkbox" />
+          <span class="muted">Auto-rotate</span>
+        </label>
+        <select id="interval" title="Auto rotate interval" aria-label="Auto rotate interval" class="small">
+          <option value="3000">3s</option>
+          <option value="5000" selected>5s</option>
+          <option value="10000">10s</option>
+        </select>
+      </div>
+    </div>
+
+    <footer>
+      <div class="muted">Tip: Press spacebar for a new fact.</div>
+      <div>
+        <a id="tweet" class="tag" href="#" target="_blank" rel="noopener">Share</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Local facts list - edit/add as you like
+    const facts = [
+      "Honey never spoils. Archaeologists have eaten 3,000-year-old honey found in Egyptian tombs.",
+      "Octopuses have three hearts and blue blood.",
+      "Bananas are berries, but strawberries aren't.",
+      "There are more possible iterations of a game of chess than atoms in the known universe.",
+      "A day on Venus is longer than a year on Venus (it rotates slowly).",
+      "Wombat poop is cube-shaped.",
+      "Cleopatra lived closer in time to the invention of the iPhone than to the building of the Great Pyramid.",
+      "Sharks existed before trees — sharks: ~400 million years, trees: ~350 million years.",
+      "A bolt of lightning contains enough energy to toast 100,000 slices of bread.",
+      "Sea otters hold hands while sleeping to avoid drifting apart."
+    ];
+
+    // DOM elements
+    const factEl = document.getElementById('fact');
+    const newBtn = document.getElementById('newFact');
+    const surpriseBtn = document.getElementById('surprise');
+    const autoToggle = document.getElementById('autoToggle');
+    const intervalSelect = document.getElementById('interval');
+    const tweetLink = document.getElementById('tweet');
+
+    let lastIndex = -1;
+    let autoTimer = null;
+
+    function getRandomIndex() {
+      if (facts.length === 0) return -1;
+      if (facts.length === 1) return 0;
+      let idx;
+      do { idx = Math.floor(Math.random()*facts.length); } while (idx === lastIndex);
+      return idx;
+    }
+
+    function showFact(index, {animate=true} = {}) {
+      if (index < 0 || index >= facts.length) return;
+      lastIndex = index;
+      if (animate) {
+        factEl.classList.add('fade-out');
+        setTimeout(() => {
+          factEl.textContent = facts[index];
+          factEl.classList.remove('fade-out');
+        }, 250);
+      } else {
+        factEl.textContent = facts[index];
+      }
+      updateTweetLink(facts[index]);
+    }
+
+    function newFact() {
+      const idx = getRandomIndex();
+      showFact(idx);
+    }
+
+    function surpriseFact() {
+      // Slightly more dramatic surprise: temporarily change background
+      document.body.style.transition = "background 0.5s";
+      document.body.style.background = "linear-gradient(180deg,#08202a,#142b3a)";
+      setTimeout(()=> document.body.style.background = "", 650);
+      newFact();
+    }
+
+    function startAuto() {
+      stopAuto();
+      const ms = parseInt(intervalSelect.value, 10) || 5000;
+      autoTimer = setInterval(newFact, ms);
+    }
+    function stopAuto() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    }
+
+    function updateTweetLink(text) {
+      const url = encodeURIComponent(window.location.href);
+      const status = encodeURIComponent(text + " — via Random Fun Facts");
+      tweetLink.href = `https://twitter.com/intent/tweet?text=${status}&url=${url}`;
+      tweetLink.setAttribute('aria-label', 'Share this fact on Twitter');
+    }
+
+    // Event listeners
+    newBtn.addEventListener('click', newFact);
+    surpriseBtn.addEventListener('click', surpriseFact);
+    autoToggle.addEventListener('change', () => {
+      if (autoToggle.checked) startAuto(); else stopAuto();
+    });
+    intervalSelect.addEventListener('change', () => {
+      if (autoToggle.checked) startAuto();
+    });
+
+    // Keyboard shortcut: spacebar for new fact
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        newFact();
+      }
+    });
+
+    // Initialize first fact and tweet link
+    document.addEventListener('DOMContentLoaded', () => {
+      showFact(Math.floor(Math.random()*facts.length), {animate:false});
+    });
+  </script>
+</body>
+</html>
